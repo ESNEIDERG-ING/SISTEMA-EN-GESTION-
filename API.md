@@ -1,31 +1,59 @@
-# API - Sistema en Gestión
+# API REST — Sistema en Gestión
 
-## Descripción
+Base local: `http://localhost:8080`
 
-La API del proyecto Sistema en Gestión permitirá la comunicación entre la aplicación y los servicios encargados de procesar y administrar la información del sistema.
+| Método | Ruta | Descripción | Respuesta esperada |
+|---|---|---|---|
+| POST | `/api/agricultores` | Registrar agricultor | 201 |
+| GET | `/api/agricultores` | Listar agricultores | 200 |
+| GET | `/api/agricultores/{id}` | Consultar agricultor | 200 / 404 |
+| POST | `/api/agricultores/{id}/fincas` | Registrar finca de agricultor | 201 |
+| GET | `/api/agricultores/{id}/fincas` | Listar fincas del agricultor | 200 |
+| POST | `/api/productos/finca/{fincaId}` | Publicar producto desde finca | 201 |
+| GET | `/api/productos` | Listar productos | 200 |
+| GET | `/api/productos?municipio=Cali&categoria=Frutas` | Filtrar productos | 200 |
 
-## Objetivo
+## Ejemplo: crear agricultor
 
-Proporcionar una estructura organizada para que la aplicación pueda realizar operaciones sobre los recursos definidos en el proyecto.
+```json
+{
+  "nombres": "Carlos",
+  "apellidos": "Ramirez",
+  "identificacion": "123456789",
+  "correo": "carlos@example.com",
+  "telefono": "3001234567"
+}
+```
 
-## Convenciones
+## Ejemplo: registrar finca
 
-Las solicitudes utilizarán métodos HTTP de acuerdo con la operación que se desea realizar:
+```json
+{
+  "nombre": "Finca La Esperanza",
+  "municipio": "Palmira",
+  "vereda": "La Torre",
+  "hectareas": 4.5
+}
+```
 
-| Método | Operación |
-|---|---|
-| GET | Consultar información |
-| POST | Crear información |
-| PUT | Actualizar información |
-| DELETE | Eliminar información |
+La finca se asocia al agricultor indicado en la URL. No se debe enviar el objeto agricultor en el JSON.
 
-## Recursos
+## Ejemplo: publicar producto
 
-Los recursos de la API serán definidos de acuerdo con las funcionalidades establecidas en el backlog del proyecto.
+```json
+{
+  "nombre": "Tomate chonto",
+  "categoria": "Hortalizas",
+  "municipio": "Palmira",
+  "cantidadDisponible": 150,
+  "precioPorUnidad": 2500
+}
+```
 
-Ejemplos de recursos:
+El servicio toma el municipio de la finca asociada y guarda la relación.
 
-```text
-/api/usuarios
-/api/productos
-/api/roles
+## Errores
+
+- `400 Bad Request`: datos que no cumplen validaciones.
+- `404 Not Found`: agricultor o finca inexistente.
+- `500 Internal Server Error`: error inesperado no controlado.

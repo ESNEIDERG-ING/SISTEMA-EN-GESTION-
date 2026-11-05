@@ -1,55 +1,40 @@
-# Arquitectura del proyecto Sistema en Gestión
+# Arquitectura — Sistema en Gestión
 
-## Descripción
+## Estilo arquitectónico
 
-Sistema en Gestión utilizará una arquitectura organizada por componentes y responsabilidades, buscando mantener el código modular, mantenible y fácil de ampliar.
+Backend monolítico modular organizado por capas, exponiendo una API REST JSON.
 
-## Capas principales
+## Capas
 
-La estructura del sistema se organizará en diferentes capas:
+1. **Controller:** recibe HTTP, valida payloads y delega.
+2. **Service:** coordina casos de uso y transacciones.
+3. **Repository:** abstrae persistencia mediante Spring Data JPA.
+4. **Model:** representa entidades y relaciones.
+5. **Strategy:** encapsula variaciones del cálculo de comisión.
 
-### Presentación
+## Modelo de dominio
 
-Es la capa encargada de la interacción con el usuario. Contiene las interfaces, formularios, vistas y componentes necesarios para utilizar el sistema.
+- Agricultor 1:N Finca.
+- Finca 1:N Producto.
 
-### Lógica de negocio
+## Principios SOLID aplicados
 
-Contiene las reglas y procesos principales del sistema. Esta capa se encarga de procesar las operaciones y aplicar las reglas definidas en los requerimientos.
+- **S — Responsabilidad única:** controladores atienden HTTP; servicios contienen casos de uso; repositorios persisten.
+- **O — Abierto/cerrado:** la lógica de cálculo se encapsula detrás de `ComisionStrategy` para permitir nuevas estrategias sin modificar consumidores.
+- **L — Sustitución de Liskov:** las implementaciones concretas de `ComisionStrategy` deben respetar el contrato de cálculo.
+- **I — Segregación de interfaces:** `ComisionStrategy` expone una operación pequeña y específica.
+- **D — Inversión de dependencias:** los servicios reciben sus dependencias por constructor y no crean repositorios manualmente.
 
-### Acceso a datos
+## Patrón GoF: Strategy
 
-Se encarga de la comunicación con la base de datos y de las operaciones relacionadas con almacenamiento, consulta, actualización y eliminación de información.
+`ComisionStrategy` define el contrato del cálculo. `ComisionMunicipalStrategy` implementa tasas de ejemplo por municipio. `CalculoComisionService` delega el cálculo a la estrategia. Las tasas son demostrativas y deben ser aprobadas por el negocio antes de producción.
 
-### Base de datos
+## Persistencia
 
-Almacena de manera estructurada la información utilizada por el sistema.
+PostgreSQL en ejecución normal y H2 en pruebas. El esquema de referencia está en `database/schema.sql`; Hibernate usa `ddl-auto=update` en desarrollo local.
 
-## Organización
+## Seguridad y decisiones pendientes
 
-El proyecto debe mantener una separación clara de responsabilidades para evitar que diferentes componentes tengan funciones innecesarias o mezcladas.
-
-La estructura podrá evolucionar conforme se incorporen nuevas funcionalidades.
-
-## Principios
-
-- Separación de responsabilidades.
-- Modularidad.
-- Reutilización de componentes.
-- Código mantenible.
-- Bajo acoplamiento.
-- Alta cohesión.
-- Documentación de componentes importantes.
-- Control de versiones mediante Git.
-
-## Flujo general
-
-```text
-Usuario
-   ↓
-Interfaz del sistema
-   ↓
-Lógica de negocio
-   ↓
-Acceso a datos
-   ↓
-Base de datos
+- No se ha implementado autenticación/autorización.
+- Las credenciales se reciben por variable de entorno.
+- Antes de producción se deben agregar migraciones versionadas, manejo de duplicados con respuesta HTTP específica, auditoría, paginación y políticas de acceso.
