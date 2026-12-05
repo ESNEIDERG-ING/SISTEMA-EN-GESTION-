@@ -1,10 +1,12 @@
+
 package com.sistema.en.gestion.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
-import jakarta.persistence.Column;
 import jakarta.persistence.Table;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
@@ -40,6 +42,10 @@ public class Agricultor {
     @NotBlank
     @Size(max = 20)
     private String telefono;
+
+    @JsonIgnore
+    @Column(name = "password_hash", length = 255)
+    private String passwordHash;
 
     public Agricultor() {
         // Constructor requerido por JPA.
@@ -87,5 +93,13 @@ public class Agricultor {
 
     public void setTelefono(String telefono) {
         this.telefono = telefono;
+    }
+
+    public String getPasswordHash() {
+        return passwordHash;
+    }
+
+    public void setPasswordHash(String passwordHash) {
+        this.passwordHash = passwordHash;
     }
 }

@@ -29,3 +29,9 @@ CREATE TABLE IF NOT EXISTS productos (
 
 CREATE INDEX IF NOT EXISTS idx_fincas_agricultor ON fincas(agricultor_id);
 CREATE INDEX IF NOT EXISTS idx_productos_filtros ON productos(municipio, categoria);
+
+
+-- Agrega almacenamiento seguro de contraseñas.
+-- Se permite NULL temporalmente para agricultores existentes.
+ALTER TABLE agricultores
+ADD COLUMN password_hash VARCHAR(255);
